@@ -1,240 +1,405 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090812">
-<title>Explorer — Discover. Create. Connect.</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090914">
+<title>Explorer</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#090812;--panel:#11101c;--panel2:#171526;--line:#29263d;--text:#f7f5ff;--muted:#9b96b3;--purple:#8b5cf6;--pink:#d946ef;--blue:#6d8cff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#25124a 0,transparent 34%),var(--bg);color:var(--text);font:15px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-button,input,textarea{font:inherit}button{cursor:pointer;color:inherit;border:0}.app{min-height:100vh}.topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:28px;padding:0 4.5%;position:sticky;top:0;background:#0b0914eF;backdrop-filter:blur(18px);z-index:10}
-.brand{display:flex;align-items:center;gap:11px;font-size:23px;font-weight:800;letter-spacing:-.7px;min-width:205px}.brandmark{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#a855f7,#5524cf);display:grid;place-items:center;font-weight:900;box-shadow:0 0 25px #8b5cf655}
-.search{max-width:520px;flex:1;position:relative}.search input{width:100%;background:#171526;border:1px solid #302b48;border-radius:15px;padding:13px 16px 13px 43px;color:white;outline:none}.search:before{content:"⌕";position:absolute;left:16px;top:6px;font-size:26px;color:#aaa3c2}.top-actions{margin-left:auto;display:flex;align-items:center;gap:18px}.iconbtn{background:transparent;font-size:22px;color:#d8d3e9;position:relative}.avatar{width:37px;height:37px;border-radius:50%;object-fit:cover;border:2px solid #9d62ff}
-.layout{max-width:1440px;margin:auto;padding:28px 4.5%;display:grid;grid-template-columns:220px minmax(400px,650px) 280px;gap:28px}.sidebar{position:sticky;top:100px;height:calc(100vh - 120px);display:flex;flex-direction:column}.navbtn{display:flex;align-items:center;gap:15px;padding:14px 16px;border-radius:13px;color:#c9c4da;background:transparent;text-align:left;margin:3px 0;font-size:15px}.navbtn span{font-size:20px;width:24px;text-align:center}.navbtn.active,.navbtn:hover{background:linear-gradient(100deg,#6726d8,#38177e);color:white;box-shadow:0 8px 28px #6d28d944}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:15px}.premium{margin-top:18px;padding:17px;border-radius:18px;background:linear-gradient(145deg,#26114c,#151126);border:1px solid #58318b}.premium b{display:block;margin:8px 0}.premium p{font-size:12px;color:#b8add2;line-height:1.5}.primary{background:linear-gradient(110deg,#9b4dff,#6324d7);color:white;padding:11px 17px;border-radius:12px;font-weight:700;box-shadow:0 7px 20px #7629d633}.primary:hover{filter:brightness(1.13)}
-.center{min-width:0}.welcome{display:flex;justify-content:space-between;align-items:end;margin:0 0 19px}.welcome h1{font-size:25px;margin:0 0 5px;letter-spacing:-.7px}.welcome p{margin:0;color:var(--muted);font-size:13px}.eyebrow{color:#ba8cff;text-transform:uppercase;letter-spacing:1.8px;font-size:10px;font-weight:800}
-.stories{display:flex;gap:16px;overflow:auto;padding:15px;background:#11101bd9;border:1px solid var(--line);border-radius:19px;margin-bottom:20px;scrollbar-width:none}.story{flex:0 0 66px;text-align:center;font-size:11px;color:#c9c4d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.story-ring{width:60px;height:60px;padding:3px;border-radius:50%;background:linear-gradient(135deg,#ff7bca,#8b5cf6,#ffbd62);margin:0 auto 7px}.story-ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #11101b}.story.add .story-ring{background:#211936;border:1px dashed #a46bff;display:grid;place-items:center;font-size:27px;color:#c79cff}
-.composer{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:17px;margin-bottom:18px}.composer input{flex:1;background:transparent;border:0;outline:0;color:white;min-width:0}.composer button{background:#211735;color:#d7baff;padding:9px 13px;border-radius:10px}
-.post{background:var(--panel);border:1px solid var(--line);border-radius:19px;margin-bottom:20px;overflow:hidden}.post-head{display:flex;align-items:center;padding:15px 17px;gap:11px}.post-head img{width:42px;height:42px;object-fit:cover;border-radius:50%}.post-user{font-weight:700;font-size:14px}.verified{color:#9d73ff}.post-meta{font-size:11px;color:var(--muted);margin-top:3px}.more{margin-left:auto;background:none;color:#aaa2c2;font-size:22px}.post-image{width:100%;height:390px;object-fit:cover;display:block;background:#201a35}.post-actions{display:flex;align-items:center;gap:18px;padding:13px 17px 5px}.action{background:none;font-size:21px;color:#e7e1f5;padding:2px}.action.liked{color:#ff4f88}.save{margin-left:auto}.counts{font-size:13px;font-weight:750;padding:3px 17px}.caption{padding:5px 17px 14px;font-size:13px;line-height:1.55}.caption strong{margin-right:6px}.tags{color:#9d83ff}.comment-preview{padding:0 17px 15px;color:#9992ad;font-size:12px;cursor:pointer}.comment-box{display:flex;border-top:1px solid var(--line);padding:12px 15px;gap:8px}.comment-box input{background:transparent;border:0;outline:0;color:white;flex:1;min-width:0}.comment-box button{background:transparent;color:#b78aff;font-weight:700}
-.rightcol{position:sticky;top:100px;height:max-content}.right-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:17px}.card-title{display:flex;justify-content:space-between;font-weight:750;margin-bottom:16px}.card-title a{font-size:11px;color:#b98aff;text-decoration:none}.suggestion{display:flex;align-items:center;gap:9px;margin:13px 0}.suggestion img{width:37px;height:37px;border-radius:50%;object-fit:cover}.suggestion .who{flex:1;min-width:0}.suggestion b{display:block;font-size:12px}.suggestion small{color:var(--muted);font-size:10px}.follow{background:#24153e;color:#c9a7ff;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:700}.trend{padding:10px 0;border-bottom:1px solid #27243a}.trend:last-child{border:0}.trend small{color:var(--muted);font-size:10px}.trend b{display:block;margin:4px 0;font-size:13px}
-.page{display:none}.page.active{display:block}.explore-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.explore-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;cursor:pointer;transition:.2s}.explore-grid img:hover{transform:scale(1.025)}.page-title{font-size:25px;margin:4px 0 7px}.page-sub{color:var(--muted);margin:0 0 20px;font-size:13px}
-.profile-cover{height:160px;border-radius:18px;background:linear-gradient(120deg,#2b1551,#5a31a5,#171b43);position:relative;margin-bottom:60px}.profile-info{display:flex;align-items:end;gap:17px;padding:0 18px;position:absolute;top:105px}.profile-info img{width:100px;height:100px;border-radius:50%;border:5px solid var(--panel);object-fit:cover}.profile-info h2{margin:0 0 5px;font-size:20px}.profile-info p{margin:0;color:var(--muted);font-size:12px}.stats{display:flex;gap:25px;padding:15px 4px;color:var(--muted);font-size:12px}.stats b{color:white;font-size:16px;display:block}
-.reel-card{position:relative;max-width:350px;margin:0 auto 18px;height:570px;border-radius:22px;overflow:hidden;background:#1b1730}.reel-card img{width:100%;height:100%;object-fit:cover}.reel-overlay{position:absolute;inset:auto 0 0;padding:22px;background:linear-gradient(transparent,#000c)}.reel-overlay b{display:block;margin-bottom:8px}.reel-overlay p{font-size:12px;margin:0}
-.empty{padding:45px 20px;text-align:center;color:var(--muted);border:1px dashed #39334f;border-radius:18px}.empty b{display:block;color:white;font-size:17px;margin-bottom:7px}
-.modal-bg{display:none;position:fixed;inset:0;background:#000b;z-index:30;align-items:center;justify-content:center;padding:18px}.modal-bg.show{display:flex}.modal{width:min(500px,100%);background:#151322;border:1px solid #40335e;border-radius:20px;padding:22px;box-shadow:0 20px 80px #0009}.modal h2{margin:0 0 17px}.modal input,.modal textarea{width:100%;background:#0d0b17;border:1px solid #38304d;border-radius:11px;padding:12px;color:white;margin:7px 0;outline:none}.modal textarea{min-height:90px;resize:vertical}.modal-actions{display:flex;justify-content:end;gap:10px;margin-top:13px}.secondary{background:#272338;padding:10px 15px;border-radius:10px}.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#28194a;border:1px solid #6841a4;color:white;padding:11px 17px;border-radius:12px;display:none;z-index:50;box-shadow:0 10px 30px #0008}
-.mobile-nav{display:none}
-@media(max-width:1100px){.layout{grid-template-columns:190px minmax(350px,650px);justify-content:center}.rightcol{display:none}.brand{min-width:175px}}
-@media(max-width:700px){.topbar{height:64px;padding:0 15px;gap:12px}.brand{min-width:0;font-size:20px}.brandmark{width:32px;height:32px}.search{display:none}.top-actions{gap:13px}.layout{display:block;padding:18px 12px 88px}.sidebar{display:none}.welcome h1{font-size:22px}.stories{gap:13px;padding:12px}.post-image{height:auto;aspect-ratio:1/1}.post{border-radius:16px}.post-head{padding:12px}.rightcol{display:none}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;height:66px;background:#0d0b17f5;border-top:1px solid var(--line);z-index:15;justify-content:space-around;align-items:center;backdrop-filter:blur(15px)}.mobile-nav button{background:none;color:#a9a2bc;font-size:20px;display:flex;flex-direction:column;align-items:center;gap:3px}.mobile-nav small{font-size:9px}.mobile-nav button.active{color:#b78aff}.reel-card{height:65vh}.profile-info{gap:10px}.profile-info img{width:82px;height:82px}.profile-cover{margin-bottom:52px}}
-
-.auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#32165e 0,transparent 45%),var(--bg)}
-.auth-card{width:min(430px,100%);padding:30px;background:#11101c;border:1px solid #39304f;border-radius:22px;box-shadow:0 24px 80px #0008}
-.auth-brand{display:flex;align-items:center;gap:12px;font-size:25px;font-weight:850;margin-bottom:8px}.auth-brand .brandmark{width:42px;height:42px}
-.auth-card h1{font-size:24px;margin:22px 0 7px}.auth-card p{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 18px}
-.auth-card input{width:100%;padding:13px 14px;margin:7px 0;background:#0d0b17;border:1px solid #38304d;border-radius:11px;color:white;outline:none}
-.auth-card input:focus{border-color:#9860ef}.auth-card .primary{width:100%;margin-top:12px;padding:13px}.auth-switch{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}.auth-switch button{background:none;color:#c49aff;font-weight:700}.auth-message{min-height:20px;color:#d7baff;font-size:12px;margin-top:12px;line-height:1.45}.auth-hidden{display:none!important}
-
+:root{--bg:#090914;--panel:#111122;--panel2:#17172b;--line:#292943;--text:#f5f4ff;--muted:#9999b5;--purple:#8b5cf6;--blue:#5394ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at top,#292052,#090914 60%)}
+.authbox{width:100%;max-width:390px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px}
+.logo{font-size:30px;font-weight:900;letter-spacing:-1px}
+.logo span{color:var(--purple)}
+.sub{color:var(--muted);line-height:1.5}
+input,textarea{width:100%;padding:13px;background:#0b0b19;border:1px solid var(--line);border-radius:11px;color:white;outline:none;margin:7px 0}
+input:focus,textarea:focus{border-color:var(--purple)}
+.primary,.secondary,.navbtn{border:0;border-radius:11px;padding:12px 16px;color:white}
+.primary{background:linear-gradient(120deg,#7044db,#477ee9);width:100%;font-weight:700;margin-top:10px}
+.secondary{background:var(--panel2);border:1px solid var(--line)}
+#app{max-width:1200px;margin:auto;display:grid;grid-template-columns:220px minmax(0,650px) 260px;gap:22px;padding:20px}
+.sidebar{height:calc(100vh - 40px);position:sticky;top:20px;display:flex;flex-direction:column;gap:9px}
+.navbtn{background:transparent;text-align:left;color:#c6c4dc;font-size:15px}
+.navbtn:hover,.navbtn.active{background:#211a3b;color:white}
+.navbtn span{margin-right:12px}
+.main{min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.muted{color:var(--muted);font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#8154ee,#3185d8);display:grid;place-items:center;font-weight:bold;flex-shrink:0}
+.posttext{line-height:1.55;white-space:pre-wrap;margin:15px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{background:var(--panel2);color:#ddd;border:1px solid var(--line);padding:8px 12px;border-radius:9px}
+.page{display:none}.page.active{display:block}
+.person{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+.chatlayout{display:grid;grid-template-columns:180px 1fr;gap:12px;min-height:420px}
+#people{border-right:1px solid var(--line);padding-right:10px}
+.personbtn{width:100%;text-align:left;background:var(--panel2);color:white;border:0;padding:10px;border-radius:9px;margin:4px 0}
+#chatMessages{height:310px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px}
+.bubble{max-width:80%;padding:10px 13px;border-radius:14px;background:#24243b;align-self:flex-start;overflow-wrap:anywhere}
+.bubble.mine{align-self:flex-end;background:#5940a0}
+#messageForm{display:flex;gap:7px}
+#messageForm input{margin:0}
+.badge{color:#62a8ff}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+@media(max-width:850px){#app{grid-template-columns:1fr;padding:12px}.sidebar{height:auto;position:static;flex-direction:row;overflow:auto}.sidebar .logo{display:none}.navbtn{white-space:nowrap}.rightside{display:none}}
+@media(max-width:520px){.chatlayout{grid-template-columns:105px 1fr}.card{padding:13px}}
 </style>
 </head>
 <body>
-<div class="auth-screen" id="authScreen">
-  <div class="auth-card">
-    <div class="auth-brand"><div class="brandmark">E</div>Explorer</div>
-    <div class="eyebrow">Discover. Create. Connect.</div>
-    <h1 id="authTitle">Welcome back</h1>
-    <p id="authSubtitle">Log in to continue to your Explorer community.</p>
-    <form id="authForm">
-      <input id="authName" class="auth-hidden" type="text" autocomplete="username" placeholder="Choose a username">
-      <input id="authEmail" type="email" autocomplete="email" placeholder="Email address" required>
-      <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password (at least 6 characters)" minlength="6" required>
-      <button class="primary" id="authSubmit" type="submit">Log in</button>
-    </form>
-    <div class="auth-switch"><span id="authSwitchText">New to Explorer?</span> <button id="authSwitch" type="button">Create account</button></div>
-    <div class="auth-message" id="authMessage" role="status"></div>
-  </div>
-</div>
-<div class="app auth-hidden" id="explorerApp">
-<header class="topbar">
-  <div class="brand"><div class="brandmark">E</div>Explorer</div>
-  <div class="search"><input id="searchInput" placeholder="Search people, places, posts..." oninput="searchPosts(this.value)"></div>
-  <div class="top-actions"><button class="iconbtn" onclick="toast('You are all caught up!')" aria-label="Notifications">♧</button><img class="avatar" id="signedInAvatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop" alt="Your profile"><button class="iconbtn" id="signOutBtn" title="Log out" aria-label="Log out">⇥</button></div>
-</header>
-<div class="layout">
-<aside class="sidebar">
-  <nav>
-    <button class="navbtn active" data-page="home" onclick="showPage('home',this)"><span>⌂</span>Home</button>
-    <button class="navbtn" data-page="explore" onclick="showPage('explore',this)"><span>⌕</span>Explore</button>
-    <button class="navbtn" data-page="reels" onclick="showPage('reels',this)"><span>▣</span>Reels</button>
-    <button class="navbtn" onclick="toast('Messaging will be connected in the backend phase.')"><span>▤</span>Messages</button>
-    <button class="navbtn" onclick="toast('You are all caught up!')"><span>♡</span>Notifications</button>
-    <button class="navbtn" onclick="openModal()"><span>⊕</span>Create</button>
-    <button class="navbtn" data-page="profile" onclick="showPage('profile',this)"><span>♙</span>Profile</button>
-  </nav>
-  <div class="side-bottom">
-    <button class="navbtn" onclick="toast('Settings will be available after account setup.')"><span>⚙</span>Settings</button>
-    <div class="premium"><div style="font-size:23px">✦</div><b>Your world, your story.</b><p>Discover creators, share moments and find your community.</p><button class="primary" style="width:100%" onclick="toast('Welcome to Explorer!')">Explore more</button></div>
-  </div>
-</aside>
-<main class="center">
-<section id="home" class="page active">
-  <div class="welcome"><div><div class="eyebrow">Your daily discovery</div><h1>Good evening, explorer ✨</h1><p>See what’s happening around your world.</p></div><button class="primary" onclick="openModal()">＋ Create</button></div>
-  <div class="stories" id="stories">
-    <div class="story add" onclick="openModal()"><div class="story-ring">＋</div>Your story</div>
-    <div class="story"><div class="story-ring"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop"></div>elena_23</div>
-    <div class="story"><div class="story-ring"><img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100&h=100&fit=crop"></div>rahul.edits</div>
-    <div class="story"><div class="story-ring"><img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=100&h=100&fit=crop"></div>its_arya</div>
-    <div class="story"><div class="story-ring"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop"></div>alex.photo</div>
-    <div class="story"><div class="story-ring"><img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&h=100&fit=crop"></div>mira.v</div>
-    <div class="story"><div class="story-ring"><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=100&h=100&fit=crop"></div>stylebyme</div>
-  </div>
-  <div class="composer"><img class="avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop"><input placeholder="Share a moment with the world..." onclick="openModal()" readonly><button onclick="openModal()">Create post</button></div>
-  <div id="feed">
-  <article class="post" data-search="travel diaries manali himachal mountains road travel nature">
-    <div class="post-head"><img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377e4b?w=100&h=100&fit=crop"><div><div class="post-user">travel.diaries <span class="verified">✦</span></div><div class="post-meta">Manali, Himachal Pradesh · 2h ago</div></div><button class="more" onclick="toast('Post options')">···</button></div>
-    <img class="post-image" src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1100&auto=format&fit=crop" alt="Snowy mountain landscape">
-    <div class="post-actions"><button class="action" onclick="like(this)">♡</button><button class="action" onclick="focusComment(this)">◯</button><button class="action" onclick="toast('Share link copied (demo).')">➤</button><button class="action save" onclick="savePost(this)">♧</button></div>
-    <div class="counts">12,840 likes</div><div class="caption"><strong>travel.diaries</strong>Somewhere between the mountains and the sky, everything feels possible. 💜<br><span class="tags">#Travel #Mountains #ExploreMore #India</span></div>
-    <div class="comment-preview" onclick="focusComment(this)">View all 248 comments</div><div class="comment-box"><input placeholder="Add a comment..." onkeydown="if(event.key==='Enter') addComment(this)"><button onclick="addComment(this.previousElementSibling)">Post</button></div>
-  </article>
-  <article class="post" data-search="architecture city night photography lights urban">
-    <div class="post-head"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop"><div><div class="post-user">elena.frames</div><div class="post-meta">Tokyo, Japan · 5h ago</div></div><button class="more" onclick="toast('Post options')">···</button></div>
-    <img class="post-image" src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1100&auto=format&fit=crop" alt="City skyline at night">
-    <div class="post-actions"><button class="action" onclick="like(this)">♡</button><button class="action" onclick="focusComment(this)">◯</button><button class="action" onclick="toast('Share link copied (demo).')">➤</button><button class="action save" onclick="savePost(this)">♧</button></div>
-    <div class="counts">8,291 likes</div><div class="caption"><strong>elena.frames</strong>Little lights, big city energy. 🌃<br><span class="tags">#CityLights #NightPhotography</span></div>
-    <div class="comment-preview" onclick="focusComment(this)">View all 96 comments</div><div class="comment-box"><input placeholder="Add a comment..." onkeydown="if(event.key==='Enter') addComment(this)"><button onclick="addComment(this.previousElementSibling)">Post</button></div>
-  </article>
-  </div>
+
+<section id="auth">
+ <div class="authbox">
+  <div class="logo">Explorer<span>.</span></div>
+  <p class="sub" id="authDesc">Sign in to your world.</p>
+  <form id="authForm">
+   <input id="username" placeholder="Username" class="hidden">
+   <input id="email" type="email" placeholder="Email address" required>
+   <input id="password" type="password" placeholder="Password" required minlength="6">
+   <button class="primary" id="authSubmit">Sign in</button>
+  </form>
+  <p class="sub" style="text-align:center"><span id="switchLabel">New here?</span>
+   <a href="#" id="switchMode" style="color:#a78bfa">Create account</a>
+  </p>
+  <p class="muted" id="authMessage"></p>
+ </div>
 </section>
-<section id="explore" class="page"><h1 class="page-title">Explore the world</h1><p class="page-sub">Fresh inspiration from the Explorer community.</p><div class="explore-grid">
-<img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=500&h=500&fit=crop" alt="Nature"><img src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=500&h=500&fit=crop" alt="Ocean"><img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=500&h=500&fit=crop" alt="City"><img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=500&h=500&fit=crop" alt="Lake"><img src="https://images.unsplash.com/photo-1493246507139-91e8fad9978e?w=500&h=500&fit=crop" alt="Forest"><img src="https://images.unsplash.com/photo-1500534623283-312aade485b7?w=500&h=500&fit=crop" alt="Desert"><img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=500&h=500&fit=crop" alt="Mountain"><img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=500&h=500&fit=crop" alt="Flowers"><img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=500&h=500&fit=crop" alt="Night city"></div></section>
-<section id="reels" class="page"><h1 class="page-title">Reels</h1><p class="page-sub">Quick moments. Endless inspiration.</p><div class="reel-card"><img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800&h=1200&fit=crop" alt="Scenic travel reel"><div class="reel-overlay"><b>@wander.with.me</b><p>A little reminder to go where you feel alive. ✨ #TravelReels</p></div></div><div style="text-align:center;color:var(--muted);font-size:12px">Demo reel preview · Video playback will be added with uploads.</div></section>
-<section id="profile" class="page"><div class="profile-cover"><div class="profile-info"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop"><div><h2>Explorer User</h2><p>@your.explorer · Creator</p></div></div></div><p style="padding:0 5px;color:#d7d1e6;font-size:13px">Collecting moments, discovering places. 🌍</p><div class="stats"><span><b id="postCount">0</b>posts</span><span><b>128</b>followers</span><span><b>204</b>following</span></div><div class="explore-grid" id="profileGrid"><div class="empty" style="grid-column:1/-1">Your posts will appear here.</div></div></section>
-</main>
-<aside class="rightcol">
-  <div class="right-card"><div class="card-title">People to discover <a href="#" onclick="showPage('explore');return false">See all</a></div>
-    <div class="suggestion"><img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=100&h=100&fit=crop"><div class="who"><b>mira.vibes</b><small>Suggested for you</small></div><button class="follow" onclick="follow(this)">Follow</button></div>
-    <div class="suggestion"><img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100&h=100&fit=crop"><div class="who"><b>rahul.edits</b><small>Photography</small></div><button class="follow" onclick="follow(this)">Follow</button></div>
-    <div class="suggestion"><img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&h=100&fit=crop"><div class="who"><b>its.arya</b><small>Travel creator</small></div><button class="follow" onclick="follow(this)">Follow</button></div>
+
+<div id="app" class="hidden">
+ <aside class="sidebar">
+  <div class="logo">Explorer<span>.</span></div>
+  <button class="navbtn active" data-page="home"><span>⌂</span>Home</button>
+  <button class="navbtn" data-page="explore"><span>⌕</span>Explore</button>
+  <button class="navbtn" data-page="messages"><span>✉</span>Messages</button>
+  <button class="navbtn" data-page="notifications"><span>♡</span>Notifications</button>
+  <button class="navbtn" data-page="profile"><span>◉</span>My profile</button>
+  <button class="navbtn" id="logout"><span>↪</span>Log out</button>
+ </aside>
+
+ <main class="main">
+  <div class="topbar">
+   <div class="logo" style="font-size:23px">Explorer<span>.</span></div>
+   <div class="muted" id="welcome"></div>
   </div>
-  <div class="right-card"><div class="card-title">Trending now <span>✦</span></div><div class="trend"><small>Travel · Trending</small><b>#ExploreMore</b><small>24.8K posts</small></div><div class="trend"><small>Photography · Popular</small><b>#DailyFrames</b><small>18.2K posts</small></div><div class="trend"><small>Community · Rising</small><b>#LittleMoments</b><small>9.6K posts</small></div></div>
-  <div style="font-size:10px;color:#716b84;line-height:1.8;padding:0 5px">About · Community · Guidelines · Privacy<br>© 2026 Explorer</div>
-</aside>
+
+  <section class="page active" id="home">
+   <div class="card">
+    <h3>Create a post</h3>
+    <textarea id="postContent" rows="3" placeholder="What's happening?"></textarea>
+    <button class="primary" id="publishPost">Share post</button>
+    <p class="muted" id="postStatus"></p>
+   </div>
+   <div id="feed"><div class="empty">Loading your feed...</div></div>
+  </section>
+
+  <section class="page" id="explore">
+   <div class="card"><h2>Explore people</h2>
+    <input id="userSearch" placeholder="Search usernames...">
+    <div id="explorePeople"></div>
+   </div>
+  </section>
+
+  <section class="page" id="messages">
+   <div class="card">
+    <h2>Messages</h2>
+    <input id="messageSearch" placeholder="Find a person by username">
+    <div id="searchPeople"></div>
+    <div class="chatlayout">
+     <div id="people"><p class="muted">People</p></div>
+     <div>
+      <h3 id="chatTitle">Choose a conversation</h3>
+      <div id="chatMessages"><div class="empty">Your private conversations appear here.</div></div>
+      <form id="messageForm">
+       <input id="messageInput" placeholder="Write a message..." autocomplete="off" disabled>
+       <button class="secondary" id="sendBtn" disabled>Send</button>
+      </form>
+      <p class="muted" id="chatStatus">Messages are visible only to conversation participants under the configured database policies. They are not end-to-end encrypted.</p>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <section class="page" id="notifications">
+   <div class="card"><h2>Notifications</h2><div id="notificationList"></div></div>
+  </section>
+
+  <section class="page" id="profile">
+   <div class="card">
+    <h2>My profile</h2>
+    <div class="row"><div class="avatar" id="myAvatar">E</div><div><h3 id="myName">My profile</h3><p class="muted" id="myUsername"></p></div></div>
+    <textarea id="myBio" placeholder="Write a short bio..." rows="3"></textarea>
+    <button class="primary" id="saveProfile">Save profile</button>
+    <p class="muted" id="profileStatus"></p>
+    <h3>My posts</h3><div id="myPosts"></div>
+   </div>
+  </section>
+ </main>
+
+ <aside class="rightside">
+  <div class="card"><h3>Welcome to Explorer</h3><p class="muted">Discover people, share thoughts and connect.</p></div>
+ </aside>
 </div>
-<nav class="mobile-nav"><button class="active" data-page="home" onclick="showPage('home',this)">⌂<small>Home</small></button><button data-page="explore" onclick="showPage('explore',this)">⌕<small>Explore</small></button><button onclick="openModal()">⊕<small>Create</small></button><button data-page="reels" onclick="showPage('reels',this)">▣<small>Reels</small></button><button data-page="profile" onclick="showPage('profile',this)">♙<small>Profile</small></button></nav>
-</div>
-<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal"><h2>Create a post</h2><input id="imageUrl" placeholder="Paste an image URL (demo)"><textarea id="captionInput" placeholder="Write a caption..."></textarea><div class="modal-actions"><button class="secondary" onclick="closeModal()">Cancel</button><button class="primary" onclick="publishPost()">Publish post</button></div><p style="font-size:11px;color:var(--muted);margin-bottom:0">Demo only: posts are added to this page and are not uploaded online.</p></div></div>
-<div class="toast" id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.navbtn,.mobile-nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(btn&&btn.dataset.page)btn.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
-function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2400)}
-function like(btn){btn.classList.toggle('liked');btn.textContent=btn.classList.contains('liked')?'♥':'♡';let count=btn.closest('.post').querySelector('.counts');let n=parseInt(count.textContent.replace(/\D/g,''));count.textContent=(n+(btn.classList.contains('liked')?1:-1)).toLocaleString()+' likes'}
-function savePost(btn){btn.classList.toggle('liked');btn.textContent=btn.classList.contains('liked')?'▣':'♧';toast(btn.classList.contains('liked')?'Saved to your collection':'Removed from saved')}
-function follow(btn){let yes=btn.textContent==='Following';btn.textContent=yes?'Follow':'Following';btn.style.background=yes?'#24153e':'#38245c';toast(yes?'Unfollowed':'You are now following this creator')}
-function focusComment(el){let box=el.closest('.post').querySelector('.comment-box input');if(box){box.focus();box.scrollIntoView({behavior:'smooth',block:'center'})}}
-function addComment(input){let val=input.value.trim();if(!val)return;let preview=input.closest('.post').querySelector('.comment-preview');preview.textContent='You: '+val;input.value='';toast('Comment added (demo)')}
-function openModal(){document.getElementById('modalBg').classList.add('show')}
-function closeModal(){document.getElementById('modalBg').classList.remove('show')}
-function publishPost(){let url=document.getElementById('imageUrl').value.trim(),cap=document.getElementById('captionInput').value.trim();if(!url||!/^https?:\/\//i.test(url)){toast('Please enter a valid image URL for this demo.');return}let article=document.createElement('article');article.className='post';article.dataset.search=cap.toLowerCase();article.innerHTML=`<div class="post-head"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop"><div><div class="post-user">your.explorer</div><div class="post-meta">Just now</div></div></div><img class="post-image" src="${url.replace(/"/g,'&quot;')}" alt="Your post"><div class="post-actions"><button class="action" onclick="like(this)">♡</button><button class="action" onclick="focusComment(this)">◯</button><button class="action" onclick="toast('Share link copied (demo).')">➤</button><button class="action save" onclick="savePost(this)">♧</button></div><div class="counts">0 likes</div><div class="caption"><strong>your.explorer</strong>${escapeHtml(cap)}</div><div class="comment-preview" onclick="focusComment(this)">Be the first to comment</div><div class="comment-box"><input placeholder="Add a comment..." onkeydown="if(event.key==='Enter') addComment(this)"><button onclick="addComment(this.previousElementSibling)">Post</button></div>`;document.getElementById('feed').prepend(article);document.getElementById('postCount').textContent=String(Number(document.getElementById('postCount').textContent)+1);document.getElementById('imageUrl').value='';document.getElementById('captionInput').value='';closeModal();showPage('home');toast('Your post was added to the demo feed!')}
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function searchPosts(q){let query=q.toLowerCase();showPage('home');document.querySelectorAll('#feed .post').forEach(p=>p.style.display=(!query||p.dataset.search.includes(query)||p.innerText.toLowerCase().includes(query))?'':'none')}
-</script>
 
 <script>
-// Explorer authentication: use ONLY the Supabase Project URL and Publishable (anon) key.
-// Never put a Supabase Secret/service_role key in this public website.
-const EXPLORER_SUPABASE_URL = 'https://nxrcywojuwmztfdilazk.supabase.co';
-const EXPLORER_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_ixT4bj4YLhRU6-fLq7H56g_U49zCLnl';
-const authScreen = document.getElementById('authScreen');
-const explorerApp = document.getElementById('explorerApp');
-const authForm = document.getElementById('authForm');
-const authName = document.getElementById('authName');
-const authEmail = document.getElementById('authEmail');
-const authPassword = document.getElementById('authPassword');
-const authMessage = document.getElementById('authMessage');
-const authTitle = document.getElementById('authTitle');
-const authSubtitle = document.getElementById('authSubtitle');
-const authSubmit = document.getElementById('authSubmit');
-const authSwitch = document.getElementById('authSwitch');
-const authSwitchText = document.getElementById('authSwitchText');
-let explorerIsSignup = false;
-let explorerSupabase = null;
-function setAuthMessage(message){ authMessage.textContent = message || ''; }
-function setAuthMode(signup){
-  explorerIsSignup = signup;
-  authName.classList.toggle('auth-hidden', !signup);
-  authName.required = signup;
-  authTitle.textContent = signup ? 'Create your account' : 'Welcome back';
-  authSubtitle.textContent = signup ? 'Join Explorer and start sharing your world.' : 'Log in to continue to your Explorer community.';
-  authSubmit.textContent = signup ? 'Create account' : 'Log in';
-  authSwitchText.textContent = signup ? 'Already have an account?' : 'New to Explorer?';
-  authSwitch.textContent = signup ? 'Log in' : 'Create account';
-  authPassword.autocomplete = signup ? 'new-password' : 'current-password';
-  setAuthMessage('');
+const SUPABASE_URL = "https://nxrcywojuwmztfdilazk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ixT4bj4YLhRU6-fLq7H56g_U49zCLnl";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY
+);
+
+let currentUser = null;
+let myProfile = null;
+let activeConversation = null;
+let activePerson = null;
+let signupMode = false;
+
+const $ = id => document.getElementById(id);
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const initials = name => (name || "E").trim().slice(0,1).toUpperCase();
+
+function setAuthMode(){
+ signupMode = !signupMode;
+ $("username").classList.toggle("hidden",!signupMode);
+ $("username").required = signupMode;
+ $("authSubmit").textContent = signupMode ? "Create account" : "Sign in";
+ $("authDesc").textContent = signupMode ? "Create your Explorer account." : "Sign in to your world.";
+ $("switchLabel").textContent = signupMode ? "Already registered?" : "New here?";
+ $("switchMode").textContent = signupMode ? "Sign in" : "Create account";
+ $("authMessage").textContent = "";
 }
-function showExplorerSession(session){
-  if(session && session.user){
-    authScreen.classList.add('auth-hidden');
-    explorerApp.classList.remove('auth-hidden');
-    const emailName = (session.user.email || 'explorer').split('@')[0];
-    const username = session.user.user_metadata?.username || emailName;
-    const displayName = session.user.user_metadata?.display_name || username;
-    document.querySelectorAll('.post-user').forEach(el=>{ if(el.textContent.trim()==='Explorer User') el.textContent=displayName; });
-    const profileHeading=document.querySelector('#profile .profile-info h2');
-    const profileHandle=document.querySelector('#profile .profile-info p');
-    if(profileHeading) profileHeading.textContent=displayName;
-    if(profileHandle) profileHandle.textContent='@'+username;
-    const profileUser=document.querySelector('#profile .profile-info img');
-    const headerAvatar=document.getElementById('signedInAvatar');
-    if(profileUser && session.user.user_metadata?.avatar_url) profileUser.src=session.user.user_metadata.avatar_url;
-    if(headerAvatar && session.user.user_metadata?.avatar_url) headerAvatar.src=session.user.user_metadata.avatar_url;
-  } else {
-    explorerApp.classList.add('auth-hidden');
-    authScreen.classList.remove('auth-hidden');
-  }
+$("switchMode").onclick = e => {e.preventDefault();setAuthMode();};
+
+$("authForm").onsubmit = async e => {
+ e.preventDefault();
+ $("authSubmit").disabled = true;
+ $("authMessage").textContent = "Please wait...";
+ const email = $("email").value.trim();
+ const password = $("password").value;
+ let result;
+ if(signupMode){
+  const username = $("username").value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");
+  if(username.length < 3){$("authMessage").textContent="Username must have at least 3 characters."; $("authSubmit").disabled=false;return;}
+  result = await db.auth.signUp({email,password,options:{data:{username,display_name:username}}});
+ }else{
+  result = await db.auth.signInWithPassword({email,password});
+ }
+ $("authSubmit").disabled = false;
+ if(result.error){$("authMessage").textContent=result.error.message;return;}
+ if(signupMode && !result.data.session){
+  $("authMessage").textContent="Check your email to confirm your account, then sign in.";
+  return;
+ }
+ $("authMessage").textContent="Account ready.";
+};
+
+async function loadProfile(){
+ const {data,error} = await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+ if(error){console.error(error);return;}
+ myProfile = data;
+ if(!myProfile){
+  const name = currentUser.user_metadata?.username || currentUser.email.split("@")[0];
+  const inserted = await db.from("profiles").insert({id:currentUser.id,username:name,display_name:name}).select().single();
+  myProfile = inserted.data;
+ }
+ const name = myProfile?.display_name || myProfile?.username || "Explorer";
+ $("welcome").textContent = "Hi, "+name;
+ $("myName").textContent = name+(myProfile?.is_verified ? " ✓" : "");
+ $("myUsername").textContent = "@"+(myProfile?.username || "");
+ $("myAvatar").textContent = initials(name);
+ $("myBio").value = myProfile?.bio || "";
 }
-authSwitch.addEventListener('click',()=>setAuthMode(!explorerIsSignup));
-authForm.addEventListener('submit', async (event)=>{
-  event.preventDefault();
-  if(!explorerSupabase){ setAuthMessage('Setup needed: add your Supabase Project URL and Publishable key in this file.'); return; }
-  const email=authEmail.value.trim();
-  const password=authPassword.value;
-  authSubmit.disabled=true;
-  authSubmit.textContent=explorerIsSignup?'Creating account...':'Logging in...';
-  setAuthMessage('');
-  try{
-    if(explorerIsSignup){
-      const username=authName.value.trim().toLowerCase().replace(/[^a-z0-9_.]/g,'');
-      if(username.length<3) throw new Error('Username must be at least 3 characters (letters, numbers, _ or .).');
-      const {data,error}=await explorerSupabase.auth.signUp({email,password,options:{data:{username,display_name:authName.value.trim()}}});
-      if(error) throw error;
-      if(data.session){ showExplorerSession(data.session); setAuthMessage('Account created successfully.'); }
-      else { setAuthMessage('Account created. Check your email for the confirmation link, then log in.'); setAuthMode(false); }
-    } else {
-      const {data,error}=await explorerSupabase.auth.signInWithPassword({email,password});
-      if(error) throw error;
-      showExplorerSession(data.session);
-    }
-  }catch(error){ setAuthMessage(error.message || 'Something went wrong. Please try again.'); }
-  finally{ authSubmit.disabled=false; authSubmit.textContent=explorerIsSignup?'Create account':'Log in'; }
+
+async function startApp(user){
+ currentUser = user;
+ $("auth").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ await loadProfile();
+ await Promise.all([loadFeed(),loadPeople(),loadNotifications(),loadMyPosts()]);
+}
+
+async function loadFeed(){
+ const {data,error} = await db.from("posts").select("*,profiles(username,display_name,is_verified)").order("created_at",{ascending:false}).limit(50);
+ if(error){$("feed").innerHTML='<div class="empty">Could not load posts: '+escapeHTML(error.message)+'</div>';return;}
+ if(!data?.length){$("feed").innerHTML='<div class="empty">No posts yet. Be the first to share something!</div>';return;}
+ const postIds = data.map(p=>p.id);
+ const {data:likes} = await db.from("likes").select("post_id,user_id").in("post_id",postIds);
+ const {data:comments} = await db.from("comments").select("post_id").in("post_id",postIds);
+ $("feed").innerHTML = data.map(p=>{
+  const author = p.profiles?.display_name || p.profiles?.username || "Explorer";
+  const count = likes?.filter(l=>l.post_id===p.id).length || 0;
+  const liked = likes?.some(l=>l.post_id===p.id && l.user_id===currentUser.id);
+  const commentCount = comments?.filter(c=>c.post_id===p.id).length || 0;
+  return `<article class="card">
+   <div class="row"><div class="avatar">${escapeHTML(initials(author))}</div>
+   <div><b>${escapeHTML(author)} ${p.profiles?.is_verified?'<span class="badge">✓</span>':''}</b><div class="muted">@${escapeHTML(p.profiles?.username||"user")} · ${new Date(p.created_at).toLocaleString()}</div></div></div>
+   <div class="posttext">${escapeHTML(p.content)}</div>
+   <div class="actions">
+    <button onclick="toggleLike('${p.id}')">${liked?"♥":"♡"} ${count}</button>
+    <button onclick="showComments('${p.id}')">Comments (${commentCount})</button>
+   </div>
+   <div id="comments-${p.id}"></div>
+  </article>`;
+ }).join("");
+}
+
+$("publishPost").onclick = async ()=>{
+ const content = $("postContent").value.trim();
+ if(!content){$("postStatus").textContent="Write something first.";return;}
+ $("publishPost").disabled=true;
+ const {error} = await db.from("posts").insert({user_id:currentUser.id,content});
+ $("publishPost").disabled=false;
+ if(error){$("postStatus").textContent=error.message;return;}
+ $("postContent").value="";
+ $("postStatus").textContent="Post shared!";
+ await loadFeed();await loadMyPosts();
+};
+
+async function toggleLike(postId){
+ const {data} = await db.from("likes").select("id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
+ const result = data
+  ? await db.from("likes").delete().eq("id",data.id)
+  : await db.from("likes").insert({post_id:postId,user_id:currentUser.id});
+ if(result.error) alert(result.error.message);
+ await loadFeed();
+}
+
+async function showComments(postId){
+ const box = $("comments-"+postId);
+ if(!box)return;
+ const {data,error} = await db.from("comments").select("*,profiles(username,display_name)").eq("post_id",postId).order("created_at");
+ if(error){box.textContent=error.message;return;}
+ box.innerHTML = (data||[]).map(c=>`<p class="muted"><b>${escapeHTML(c.profiles?.username||"user")}</b>: ${escapeHTML(c.content)}</p>`).join("")+
+ `<input id="commentInput-${postId}" placeholder="Write a comment..."><button class="secondary" onclick="addComment('${postId}')">Comment</button>`;
+}
+
+async function addComment(postId){
+ const input = $("commentInput-"+postId);
+ const content = input.value.trim();
+ if(!content)return;
+ const {error} = await db.from("comments").insert({post_id:postId,user_id:currentUser.id,content});
+ if(error){alert(error.message);return;}
+ await showComments(postId);await loadFeed();
+}
+
+async function loadPeople(query=""){
+ let request = db.from("profiles").select("id,username,display_name,is_verified").neq("id",currentUser.id).limit(30);
+ if(query) request = request.ilike("username","%"+query+"%");
+ const {data,error} = await request;
+ if(error)return;
+ const html = (data||[]).map(p=>`<div class="person"><div><b>${escapeHTML(p.display_name||p.username)} ${p.is_verified?'<span class="badge">✓</span>':''}</b><div class="muted">@${escapeHTML(p.username)}</div></div><button class="secondary" onclick="followUser('${p.id}')">Follow</button></div>`).join("") || '<p class="muted">No people found.</p>';
+ $("explorePeople").innerHTML=html;
+ $("searchPeople").innerHTML=html;
+}
+
+$("userSearch").oninput = e => loadPeople(e.target.value.trim());
+$("messageSearch").oninput = e => loadPeople(e.target.value.trim());
+
+async function followUser(id){
+ const {data} = await db.from("follows").select("id").eq("follower_id",currentUser.id).eq("following_id",id).maybeSingle();
+ const result = data
+  ? await db.from("follows").delete().eq("id",data.id)
+  : await db.from("follows").insert({follower_id:currentUser.id,following_id:id});
+ if(result.error){alert(result.error.message);return;}
+ await loadPeople($("userSearch").value.trim());
+}
+
+async function loadMyPosts(){
+ const {data,error} = await db.from("posts").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+ if(error)return;
+ $("myPosts").innerHTML = data?.length ? data.map(p=>`<div class="card"><p>${escapeHTML(p.content)}</p><button class="secondary" onclick="deletePost('${p.id}')">Delete</button></div>`).join("") : '<p class="muted">You have not posted yet.</p>';
+}
+async function deletePost(id){
+ if(!confirm("Delete this post?"))return;
+ const {error} = await db.from("posts").delete().eq("id",id).eq("user_id",currentUser.id);
+ if(error){alert(error.message);return;}
+ await loadFeed();await loadMyPosts();
+}
+
+$("saveProfile").onclick = async ()=>{
+ const bio = $("myBio").value.trim();
+ const {error} = await db.from("profiles").update({bio}).eq("id",currentUser.id);
+ $("profileStatus").textContent = error ? error.message : "Profile saved.";
+};
+
+async function loadNotifications(){
+ const {data,error} = await db.from("notifications").select("*").eq("recipient_id",currentUser.id).order("created_at",{ascending:false}).limit(30);
+ if(error){$("notificationList").textContent=error.message;return;}
+ $("notificationList").innerHTML = data?.length ? data.map(n=>`<div class="person"><span>${escapeHTML(n.type)} notification</span><span class="muted">${new Date(n.created_at).toLocaleString()}</span></div>`).join("") : '<p class="muted">No notifications yet.</p>';
+}
+
+async function loadPeopleList(){
+ const {data,error} = await db.from("conversations").select("*").or(`user_one.eq.${currentUser.id},user_two.eq.${currentUser.id}`);
+ if(error){$("people").textContent=error.message;return;}
+ const ids = (data||[]).map(c=>c.user_one===currentUser.id?c.user_two:c.user_one);
+ if(!ids.length){$("people").innerHTML='<p class="muted">No chats yet.</p>';return;}
+ const {data:profiles} = await db.from("profiles").select("id,username,display_name").in("id",ids);
+ $("people").innerHTML = (profiles||[]).map(p=>`<button class="personbtn" onclick="openChat('${p.id}','${escapeHTML(p.username)}')">@${escapeHTML(p.username)}</button>`).join("");
+}
+
+async function openChat(personId,username){
+ activePerson=personId;
+ $("chatTitle").textContent="@"+username;
+ const low = [currentUser.id,personId].sort();
+ let {data:conversation,error} = await db.from("conversations").select("*").eq("user_one",low[0]).eq("user_two",low[1]).maybeSingle();
+ if(error){$("chatStatus").textContent=error.message;return;}
+ if(!conversation){
+  const created = await db.from("conversations").insert({user_one:low[0],user_two:low[1]}).select().single();
+  conversation=created.data;
+  if(created.error){$("chatStatus").textContent=created.error.message;return;}
+ }
+ activeConversation=conversation.id;
+ $("messageInput").disabled=false;$("sendBtn").disabled=false;
+ await loadChatMessages();
+}
+
+async function loadChatMessages(){
+ if(!activeConversation)return;
+ const {data,error} = await db.from("messages").select("*").eq("conversation_id",activeConversation).order("created_at");
+ if(error){$("chatMessages").textContent=error.message;return;}
+ $("chatMessages").innerHTML = data?.length ? data.map(m=>`<div class="bubble ${m.sender_id===currentUser.id?"mine":""}">${escapeHTML(m.content)}</div>`).join("") : '<div class="empty">Start the conversation.</div>';
+ $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+}
+
+$("messageForm").onsubmit = async e=>{
+ e.preventDefault();
+ const content = $("messageInput").value.trim();
+ if(!content||!activeConversation)return;
+ $("sendBtn").disabled=true;
+ const {error} = await db.from("messages").insert({conversation_id:activeConversation,sender_id:currentUser.id,content});
+ $("sendBtn").disabled=false;
+ if(error){$("chatStatus").textContent=error.message;return;}
+ $("messageInput").value="";
+ await loadChatMessages();
+};
+
+document.querySelectorAll(".navbtn[data-page]").forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll(".navbtn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  $(btn.dataset.page).classList.add("active");
+  if(btn.dataset.page==="messages")loadPeopleList();
+ };
 });
-document.getElementById('signOutBtn').addEventListener('click',async()=>{
-  if(!explorerSupabase) return;
-  const {error}=await explorerSupabase.auth.signOut();
-  if(error) toast(error.message); else { showExplorerSession(null); setAuthMode(false); toast('Logged out successfully.'); }
+
+$("logout").onclick = async ()=>{await db.auth.signOut();location.reload();};
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(session?.user && !currentUser) startApp(session.user);
+ if(!session){currentUser=null;$("app").classList.add("hidden");$("auth").classList.remove("hidden");}
 });
-(async function initExplorerAuth(){
-  if(!window.supabase || EXPLORER_SUPABASE_URL.includes('PASTE_') || EXPLORER_SUPABASE_PUBLISHABLE_KEY.includes('PASTE_')){
-    setAuthMessage('Add your Supabase Project URL and Publishable key in this file to enable login/signup.');
-    return;
-  }
-  try{
-    explorerSupabase=window.supabase.createClient(EXPLORER_SUPABASE_URL,EXPLORER_SUPABASE_PUBLISHABLE_KEY);
-    const {data,error}=await explorerSupabase.auth.getSession();
-    if(error) throw error;
-    showExplorerSession(data.session);
-    explorerSupabase.auth.onAuthStateChange((_event,session)=>showExplorerSession(session));
-  }catch(error){ setAuthMessage('Supabase connection error: '+(error.message||'Please check the Project URL and Publishable key.')); }
+
+(async()=>{
+ const {data} = await db.auth.getSession();
+ if(data.session) await startApp(data.session.user);
 })();
 </script>
-
-</body></html>
+</body>
+</html>
