@@ -136,7 +136,16 @@ input:focus,textarea:focus{border-color:var(--purple)}
     <h2>My profile</h2>
     <div class="row"><div class="avatar" id="myAvatar">E</div><div><h3 id="myName">My profile</h3><p class="muted" id="myUsername"></p></div></div>
     <textarea id="myBio" placeholder="Write a short bio..." rows="3"></textarea>
-    <button class="primary" id="saveProfile">Save profile</button>
+    <button class="primary" id="saveProfile">Save profile</button><div class="card" id="adminPanel" style="display:none">
+  <h3>🔵 Admin Verification</h3>
+  <p class="muted">Give or remove blue verification badges.</p>
+  <input id="verifyUsername" placeholder="Enter exact username">
+  <div class="actions">
+    <button onclick="setVerification(true)">Give Blue Tick</button>
+    <button onclick="setVerification(false)">Remove Blue Tick</button>
+  </div>
+  <p id="verifyStatus" class="muted"></p>
+</div>
     <p class="muted" id="profileStatus"></p>
     <h3>My posts</h3><div id="myPosts"></div>
    </div>
@@ -221,6 +230,10 @@ async function startApp(user){
  $("auth").classList.add("hidden");
  $("app").classList.remove("hidden");
  await loadProfile();
+ const { data: adminData } = await db.auth.getUser();
+const isAdmin = adminData?.user?.app_metadata?.is_admin === true;
+
+$("adminPanel").style.display = isAdmin ? "block" : "none";
  await Promise.all([loadFeed(),loadPeople(),loadNotifications(),loadMyPosts()]);
 }
 
@@ -390,7 +403,33 @@ document.querySelectorAll(".navbtn[data-page]").forEach(btn=>{
 });
 
 $("logout").onclick = async ()=>{await db.auth.signOut();location.reload();};
+async function setVerification(verified) {
+  const username = $("verifyUsername").value.trim().toLowerCase();
+  const status = $("verifyStatus");
 
+  if (!username) {
+    status.textContent = "Enter a username first.";
+    return;
+  }
+
+  status.textContent = "Updating...";
+
+  const { error } = await db.rpc("admin_set_verification", {
+    target_username: username,
+    verified: verified
+  });
+
+  if (error) {
+    status.textContent = error.message;
+    return;
+  }
+
+  status.textContent = verified
+    ? "Blue tick granted successfully!"
+    : "Blue tick removed successfully!";
+
+  await loadFeed();
+}
 db.auth.onAuthStateChange((event,session)=>{
  if(session?.user && !currentUser) startApp(session.user);
  if(!session){currentUser=null;$("app").classList.add("hidden");$("auth").classList.remove("hidden");}
